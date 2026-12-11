@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AniPulse — Watch Free Anime Online</title>
+  <meta name="description" content="Watch free anime online in HD. Stream the latest seasonal hits, classic series, and everything in between — with no ads, no clutter, just anime." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="landing-mode">
+  <canvas id="snow-canvas" class="hidden"></canvas>
+
+  <!-- Inner App Header (hidden on landing page #/) -->
+  <header id="app-header" class="app-header hidden">
+    <div class="header-left">
+      <button id="drawer-open-btn" class="icon-btn" aria-label="Open navigation menu" title="Navigation menu">☰</button>
+      <a href="#/home" class="brand-logo" aria-label="AniPulse Home">
+        <div class="brand-logo-row">
+          <div class="brand-mark">AP</div>
+          <div class="brand-word">Ani<span>Pulse</span></div>
+        </div>
+      </a>
+    </div>
+
+    <div class="header-right">
+      <button id="quick-search-btn" class="quick-search-trigger" title="Quick Access Search">
+        <span class="label">Search anime...</span>
+        <span class="kbd">⌘ S</span>
+      </button>
+
+      <div class="lang-toggle" role="group" aria-label="Title language">
+        <button id="lang-en-btn" class="active" data-lang="en">EN</button>
+        <button id="lang-jp-btn" data-lang="jp">JP</button>
+      </div>
+
+      <button id="snow-toggle-btn" class="icon-btn" title="Winter look: Freeze the page and let it snow">❄</button>
+      <button id="signin-open-btn" class="btn btn-primary btn-sm">SIGN IN</button>
+    </div>
+  </header>
+
+  <!-- Dynamic View Root -->
+  <main id="app-root"></main>
+
+  <!-- Inner App Footer (hidden on landing page #/) -->
+  <footer id="app-footer" class="app-footer hidden">
+    <div class="footer-inner">
+      <div>
+        <div class="brand-logo" style="align-items:flex-start;">
+          <div class="brand-logo-row">
+            <div class="brand-mark">AP</div>
+            <div class="brand-word">Ani<span>Pulse</span></div>
+          </div>
+          <div class="brand-tagline">STREAM · DISCOVER · TRACK</div>
+        </div>
+        <p style="margin-top:10px; max-width:460px;">
+          AniPulse does not store any files on our server, we only link to media hosted on 3rd party services.
+        </p>
+        <p style="margin-top:8px;">© 2026 AniPulse. All rights reserved.</p>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:10px; align-items:flex-end;">
+        <div style="display:flex; gap:14px; flex-wrap:wrap;">
+          <a href="#/home">Home</a>
+          <a href="#/search">Catalog</a>
+          <a href="#/schedule">Schedule</a>
+          <a href="#/preferences">Preferences</a>
+        </div>
+        <div style="display:flex; gap:12px;">
+          <a href="#/home" onclick="return false;">Discord</a>
+          <a href="#/home" onclick="return false;">Twitter</a>
+          <a href="#/home" onclick="return false;">Reddit</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Persistent Bottom Chat Ticker & Nav (hidden on landing page #/) -->
+  <div id="bottom-dock" class="bottom-dock hidden">
+    <div class="chat-ticker">
+      <div class="chat-msg" id="chat-ticker-msg"><strong>Global chat:</strong> Loading live feed...</div>
+      <div style="display:flex; align-items:center; gap:10px; flex-shrink:0;">
+        <span style="color:var(--accent);">● 106,420 online</span>
+        <button id="chat-next-btn" class="btn btn-outline btn-sm" style="padding:3px 9px; font-size:0.72rem;">Next</button>
+      </div>
+    </div>
+    <nav class="bottom-nav" aria-label="Bottom Navigation">
+      <a href="#/home" data-route="/home">Home</a>
+      <a href="#/search" data-route="/search">Search</a>
+      <a href="#/schedule" data-route="/schedule">Schedule</a>
+      <a href="#/home#community" data-route="/community">Community</a>
+      <a href="#/preferences" data-route="/preferences">Settings</a>
+    </nav>
+  </div>
+
+  <!-- Slide-out Navigation Drawer -->
+  <div id="drawer-backdrop" class="drawer-backdrop hidden"></div>
+  <aside id="nav-drawer" class="drawer hidden" aria-label="Primary Drawer">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <div class="brand-logo-row">
+        <div class="brand-mark">AP</div>
+        <div class="brand-word">Ani<span>Pulse</span></div>
+      </div>
+      <button id="drawer-close-btn" class="icon-btn" aria-label="Close drawer">✕</button>
+    </div>
+    <a class="drawer-link" href="#/">Landing Portal</a>
+    <a class="drawer-link" href="#/home">Home</a>
+    <a class="drawer-link" href="#/search">Search</a>
+    <button id="drawer-random-btn" class="drawer-link" style="background:none;border:none;text-align:left;width:100%;">Random Anime 🎲</button>
+    <a class="drawer-link" href="#/schedule">Schedule</a>
+    <a class="drawer-link" href="#/home#community">Community</a>
+    <div style="margin-top:10px; font-family:var(--font-mono); font-size:0.72rem; color:var(--text-dim); padding:0 12px;">MORE</div>
+    <a class="drawer-link" href="#/preferences">Preferences &amp; Sync</a>
+    <a class="drawer-link" href="#/search?status=Upcoming">Upcoming</a>
+    <a class="drawer-link" href="#/home" onclick="return false;">Watch2gether</a>
+    <a class="drawer-link" href="#/home" onclick="return false;">Status: Operational</a>
+  </aside>
+
+  <!-- Quick Search Modal (Ctrl+S / Cmd+S) -->
+  <div id="quick-search-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <strong style="font-family:var(--font-display);">Quick Access <span class="kbd">CTRL + S</span></strong>
+        <button id="quick-search-close" class="icon-btn">✕</button>
+      </div>
+      <input id="quick-search-input" type="text" placeholder="Type anime title (EN or JP)..." style="width:100%; padding:11px 14px; border-radius:9px; background:var(--bg-card); border:1px solid var(--border-strong); outline:none;" />
+      <div id="quick-search-results" style="margin-top:12px; display:grid; gap:8px; max-height:300px; overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <!-- Anime Details / Stream Modal -->
+  <div id="detail-modal" class="modal-backdrop hidden">
+    <div class="modal-card" id="detail-modal-body"></div>
+  </div>
+
+  <!-- Sign In Modal -->
+  <div id="signin-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h3 style="font-family:var(--font-display);">Sign in to AniPulse</h3>
+        <button id="signin-close-btn" class="icon-btn">✕</button>
+      </div>
+      <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:14px;">Sync your watchlist with AniList or MyAnimeList using client-side encrypted tokens.</p>
+      <form id="signin-form" style="display:grid; gap:10px;">
+        <input type="text" required placeholder="Username or Email" style="padding:10px 12px; border-radius:8px; background:var(--bg-card); border:1px solid var(--border);" />
+        <input type="password" required placeholder="Password" style="padding:10px 12px; border-radius:8px; background:var(--bg-card); border:1px solid var(--border);" />
+        <button type="submit" class="btn btn-primary">SIGN IN</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
