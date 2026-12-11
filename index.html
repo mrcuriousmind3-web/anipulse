@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AniPulse — Watch Free Anime Online</title>
+  <title>Kuroto — Watch Free Anime Online</title>
   <meta name="description" content="Watch free anime online in HD. Stream the latest seasonal hits, classic series, and everything in between — with no ads, no clutter, just anime." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -17,10 +17,10 @@
   <header id="app-header" class="app-header hidden">
     <div class="header-left">
       <button id="drawer-open-btn" class="icon-btn" aria-label="Open navigation menu" title="Navigation menu">☰</button>
-      <a href="#/home" class="brand-logo" aria-label="AniPulse Home">
+      <a href="#/home" class="brand-logo" aria-label="Kuroto Home">
         <div class="brand-logo-row">
-          <div class="brand-mark">AP</div>
-          <div class="brand-word">Ani<span>Pulse</span></div>
+          <div class="brand-mark">K</div>
+          <div class="brand-word">KURO<span>TO</span></div>
         </div>
       </a>
     </div>
@@ -50,22 +50,22 @@
       <div>
         <div class="brand-logo" style="align-items:flex-start;">
           <div class="brand-logo-row">
-            <div class="brand-mark">AP</div>
-            <div class="brand-word">Ani<span>Pulse</span></div>
+            <div class="brand-mark">K</div>
+            <div class="brand-word">KURO<span>TO</span></div>
           </div>
-          <div class="brand-tagline">STREAM · DISCOVER · TRACK</div>
+          <div class="brand-tagline">REWATCH · RELIVE · RE-EXPERIENCE</div>
         </div>
         <p style="margin-top:10px; max-width:460px;">
-          AniPulse does not store any files on our server, we only link to media hosted on 3rd party services.
+          Kuroto does not store any files on our server, we only link to media hosted on 3rd party services.
         </p>
-        <p style="margin-top:8px;">© 2026 AniPulse. All rights reserved.</p>
+        <p style="margin-top:8px;">© 2026 Kuroto. All rights reserved.</p>
       </div>
       <div style="display:flex; flex-direction:column; gap:10px; align-items:flex-end;">
         <div style="display:flex; gap:14px; flex-wrap:wrap;">
           <a href="#/home">Home</a>
           <a href="#/search">Catalog</a>
           <a href="#/schedule">Schedule</a>
-          <a href="#/preferences">Preferences</a>
+          <a href="#/preferences">Settings</a>
         </div>
         <div style="display:flex; gap:12px;">
           <a href="#/home" onclick="return false;">Discord</a>
@@ -99,8 +99,8 @@
   <aside id="nav-drawer" class="drawer hidden" aria-label="Primary Drawer">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
       <div class="brand-logo-row">
-        <div class="brand-mark">AP</div>
-        <div class="brand-word">Ani<span>Pulse</span></div>
+        <div class="brand-mark">K</div>
+        <div class="brand-word">KURO<span>TO</span></div>
       </div>
       <button id="drawer-close-btn" class="icon-btn" aria-label="Close drawer">✕</button>
     </div>
@@ -111,7 +111,7 @@
     <a class="drawer-link" href="#/schedule">Schedule</a>
     <a class="drawer-link" href="#/home#community">Community</a>
     <div style="margin-top:10px; font-family:var(--font-mono); font-size:0.72rem; color:var(--text-dim); padding:0 12px;">MORE</div>
-    <a class="drawer-link" href="#/preferences">Preferences &amp; Stream API</a>
+    <a class="drawer-link" href="#/preferences">Preferences &amp; Sync</a>
     <a class="drawer-link" href="#/search?status=Upcoming">Upcoming</a>
     <a class="drawer-link" href="#/home" onclick="return false;">Watch2gether</a>
     <a class="drawer-link" href="#/home" onclick="return false;">Status: Operational</a>
@@ -129,16 +129,11 @@
     </div>
   </div>
 
-  <!-- Anime Details / Stream Player Modal -->
-  <div id="detail-modal" class="modal-backdrop hidden">
-    <div class="modal-card modal-player" id="detail-modal-body"></div>
-  </div>
-
   <!-- Sign In Modal -->
   <div id="signin-modal" class="modal-backdrop hidden">
     <div class="modal-card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
-        <h3 style="font-family:var(--font-display);">Sign in to AniPulse</h3>
+        <h3 style="font-family:var(--font-display);">Sign in to Kuroto</h3>
         <button id="signin-close-btn" class="icon-btn">✕</button>
       </div>
       <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:14px;">Sync your watchlist with AniList or MyAnimeList using client-side encrypted tokens.</p>

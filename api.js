@@ -1,5 +1,27 @@
 (function () {
   const ANILIST_URL = "https://graphql.anilist.co";
+  const REANIME_BASE = "https://reanime.to";
+
+  // Fetch JSON from ReAnime.to with automatic CORS proxy fallback for browser static hosting
+  async function fetchReAnimeJson(path) {
+    const targetUrl = `${REANIME_BASE}${path}`;
+    const attempts = [
+      targetUrl,
+      `https://corsproxy.io/?url=${encodeURIComponent(targetUrl)}`,
+      `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`
+    ];
+    let lastErr;
+    for (const url of attempts) {
+      try {
+        const res = await fetch(url, { headers: { Accept: "application/json" } });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return await res.json();
+      } catch (err) {
+        lastErr = err;
+      }
+    }
+    throw lastErr || new Error("ReAnime API unreachable");
+  }
 
   async function gql(query, variables = {}) {
     const res = await fetch(ANILIST_URL, {
@@ -9,7 +31,7 @@
     });
     if (!res.ok) throw new Error(`AniList HTTP ${res.status}`);
     const json = await res.json();
-    if (json.errors) throw new Error(json.errors[0]?.message || "AniList GraphQL error");
+    if (json.errors) throw new Error(json.errors[0]?.message || "AniList error");
     return json.data;
   }
 
@@ -18,12 +40,13 @@
     return html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
   }
 
-  function mapMedia(m) {
-    const score = m.averageScore ? (m.averageScore / 10).toFixed(1) : "8.0";
+  function mapAniListMedia(m) {
+    const score = m.averageScore ? (m.averageScore / 10).toFixed(1) : "8.2";
     const eps = m.episodes || m.nextAiringEpisode?.episode || 12;
     return {
       id: String(m.id),
       anilistId: m.id,
+      slug: null,
       en: m.title?.english || m.title?.romaji || "Untitled",
       jp: m.title?.romaji || m.title?.native || m.title?.english || "Untitled",
       format: m.format || "TV",
@@ -37,12 +60,10 @@
       total: m.episodes || eps,
       duration: m.duration ? `${m.duration}m` : "24m",
       genres: (m.genres || ["Anime"]).slice(0, 4),
-      audio: ["Sub", "Dub"],
-      origin: m.countryOfOrigin === "KR" ? "Korea" : "Japan",
       coverImage: m.coverImage?.extraLarge || m.coverImage?.large || "",
       bannerImage: m.bannerImage || m.coverImage?.extraLarge || "",
       trailer: m.trailer?.site === "youtube" ? m.trailer.id : null,
-      palette: ["#0ea5e9", "#0f172a"],
+      palette: ["#dc2626", "#09090b"],
       synopsis: stripHtml(m.description)
     };
   }
@@ -59,7 +80,6 @@
     duration
     averageScore
     isAdult
-    countryOfOrigin
     genres
     description(asHtml: false)
     coverImage { large extraLarge }
@@ -74,7 +94,7 @@
         trending: Page(page: 1, perPage: 10) {
           media(type: ANIME, sort: TRENDING_DESC, isAdult: false) { ${MEDIA_FIELDS} }
         }
-        popular: Page(page: 1, perPage: 8) {
+        latest: Page(page: 1, perPage: 12) {
           media(type: ANIME, sort: POPULARITY_DESC, status: RELEASING, isAdult: false) { ${MEDIA_FIELDS} }
         }
         upcoming: Page(page: 1, perPage: 6) {
@@ -84,9 +104,9 @@
     `;
     const data = await gql(query);
     return {
-      trending: data.trending.media.map(mapMedia),
-      latest: data.popular.media.map(mapMedia),
-      upcoming: data.upcoming.media.map(mapMedia)
+      trending: data.trending.media.map(mapAniListMedia),
+      latest: data.latest.media.map(mapAniListMedia),
+      upcoming: data.upcoming.media.map(mapAniListMedia)
     };
   }
 
@@ -119,7 +139,7 @@
       }
     `;
     const data = await gql(query, variables);
-    return data.Page.media.map(mapMedia);
+    return data.Page.media.map(mapAniListMedia);
   }
 
   async function fetchWeeklySchedule() {
@@ -145,7 +165,7 @@
       const day = dayNames[d.getDay()];
       const time = d.toTimeString().slice(0, 5);
       grouped[day].push({
-        media: mapMedia(s.media),
+        media: mapAniListMedia(s.media),
         time,
         ep: `EP ${s.episode}`,
         audio: "Sub"
@@ -154,42 +174,59 @@
     return grouped;
   }
 
-  // ReAnime.to-API / Anivexa-API compatible stream client
-  const StreamAPI = {
-    getBaseUrl() {
-      return (localStorage.getItem("anipulse_stream_api") || "").replace(/\/+$/, "");
+  // Automatic ReAnime API integration (mirrors walterwhite-69/ReAnime.to-API upstream routes)
+  const ReAnimeAPI = {
+    getCustomDecryptorUrl() {
+      return (localStorage.getItem("kuroto_decryptor_api") || "").replace(/\/+$/, "");
     },
-    setBaseUrl(url) {
+    setCustomDecryptorUrl(url) {
       const cleaned = (url || "").trim().replace(/\/+$/, "");
-      if (cleaned) localStorage.setItem("anipulse_stream_api", cleaned);
-      else localStorage.removeItem("anipulse_stream_api");
+      if (cleaned) localStorage.setItem("kuroto_decryptor_api", cleaned);
+      else localStorage.removeItem("kuroto_decryptor_api");
       return cleaned;
     },
-    async request(path) {
-      const base = this.getBaseUrl();
-      if (!base) throw new Error("NO_STREAM_API");
-      const res = await fetch(`${base}${path}`);
-      if (!res.ok) throw new Error(`Stream API HTTP ${res.status}`);
+    async search(query) {
+      const data = await fetchReAnimeJson(`/api/search?q=${encodeURIComponent(query)}&limit=10`);
+      return Array.isArray(data) ? data : (data.results || data.data || []);
+    },
+    async episodes(slug) {
+      const data = await fetchReAnimeJson(`/api/episodes/${encodeURIComponent(slug)}`);
+      return Array.isArray(data) ? data : (data.data || data.episodes || []);
+    },
+    async servers(slug, ep, anilistId) {
+      const watch = await fetchReAnimeJson(`/api/watch/${encodeURIComponent(slug)}/${encodeURIComponent(ep)}`);
+      let links = Array.isArray(watch.episode_links) ? [...watch.episode_links] : [];
+      if (anilistId) {
+        try {
+          const flix = await fetchReAnimeJson(`/api/flix/${encodeURIComponent(anilistId)}/${encodeURIComponent(ep)}`);
+          if (flix && flix.success && Array.isArray(flix.servers)) {
+            const seen = new Set(links.map((s) => s.$id));
+            flix.servers.forEach((s) => {
+              if (!seen.has(s.$id)) links.push(s);
+            });
+          }
+        } catch (_) {}
+      }
+      return {
+        sub: links.filter((s) => s.dataType === "sub" || s.dataType === "s-sub"),
+        dub: links.filter((s) => s.dataType === "dub" || s.dataType === "s-dub"),
+        intro_start: watch.intro_start,
+        intro_end: watch.intro_end
+      };
+    },
+    async decryptStream(dataLink) {
+      const base = this.getCustomDecryptorUrl();
+      if (!base) return null;
+      const res = await fetch(`${base}/stream/from-link?link=${encodeURIComponent(dataLink)}`);
+      if (!res.ok) throw new Error(`Decryptor HTTP ${res.status}`);
       return res.json();
-    },
-    search(query) {
-      return this.request(`/search?q=${encodeURIComponent(query)}&limit=10`);
-    },
-    episodes(slug) {
-      return this.request(`/episodes/${encodeURIComponent(slug)}`);
-    },
-    servers(slug, episode) {
-      return this.request(`/servers/${encodeURIComponent(slug)}/${encodeURIComponent(episode)}`);
-    },
-    streamFromLink(link) {
-      return this.request(`/stream/from-link?link=${encodeURIComponent(link)}`);
     }
   };
 
-  window.ANIPULSE_API = {
+  window.KUROTO_API = {
     fetchHomeData,
     searchAnime,
     fetchWeeklySchedule,
-    StreamAPI
+    ReAnimeAPI
   };
 })();
