@@ -111,7 +111,7 @@
     <a class="drawer-link" href="#/schedule">Schedule</a>
     <a class="drawer-link" href="#/home#community">Community</a>
     <div style="margin-top:10px; font-family:var(--font-mono); font-size:0.72rem; color:var(--text-dim); padding:0 12px;">MORE</div>
-    <a class="drawer-link" href="#/preferences">Preferences &amp; Sync</a>
+    <a class="drawer-link" href="#/preferences">Preferences &amp; Stream API</a>
     <a class="drawer-link" href="#/search?status=Upcoming">Upcoming</a>
     <a class="drawer-link" href="#/home" onclick="return false;">Watch2gether</a>
     <a class="drawer-link" href="#/home" onclick="return false;">Status: Operational</a>
@@ -129,9 +129,9 @@
     </div>
   </div>
 
-  <!-- Anime Details / Stream Modal -->
+  <!-- Anime Details / Stream Player Modal -->
   <div id="detail-modal" class="modal-backdrop hidden">
-    <div class="modal-card" id="detail-modal-body"></div>
+    <div class="modal-card modal-player" id="detail-modal-body"></div>
   </div>
 
   <!-- Sign In Modal -->
@@ -150,7 +150,9 @@
     </div>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.15/dist/hls.min.js"></script>
   <script src="data.js"></script>
+  <script src="api.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
